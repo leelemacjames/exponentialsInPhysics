@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exponential Mathematics: Interactive Q&A Walkthrough</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 8px;
+            margin-top: 20px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .qa-section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+
+        .qa-section.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .answer {
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .formula {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            text-align: center;
+            font-size: 1.3em;
+            font-family: 'Courier New', monospace;
+            color: #667eea;
+        }
+
+        .interactive-box {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border: 2px solid #764ba2;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .calculate-btn, .next-btn, .prev-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 10px 5px;
+        }
+
+        .calculate-btn:hover, .next-btn:hover, .prev-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-box {
+            background: #e8f5e9;
+            padding: 20px;
+            margin-top: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .graph-container {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .key-insight {
+            background: #fff3cd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .key-insight::before {
+            content: "💡 Key Insight: ";
+            font-weight: bold;
+            color: #f57c00;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .section-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .example-box {
+            background: #e3f2fd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .math-notation {
+            font-style: italic;
+            color: #667eea;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Exponential Mathematics</h1>
+            <p>An Interactive Q&A Journey Through Growth, Decay, and Applications</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Section 1: What is an Exponential Function? -->
+            <div class="qa-section active" data-section="1">
+                <span class="section-number">Question 1 of 12</span>
+                <div class="question">Q: What is an exponential function and why is it special?</div>
+                <div class="answer">
+                    <p>An exponential function has the form:</p>
+                    <div class="formula">y = a · b<sup>x</sup></div>
+                    <p>where <span class="math-notation">a</span> is the initial value, <span class="math-notation">b</span> is the base, and <span class="math-notation">x</span> is the exponent.</p>
+                    
+                    <div class="key-insight">
+                        The variable is in the exponent! This creates incredibly powerful growth (or decay) patterns that appear throughout nature, finance, and physics.
+                    </div>
+
+                    <div class="example-box">
+                        <strong>Example:</strong> If you start with 100 bacteria that double every hour:
+                        <div class="formula">N = 100 · 2<sup>t</sup></div>
+                        <p>After 1 hour: N = 100 · 2¹ = 200 bacteria</p>
+                        <p>After 5 hours: N = 100 · 2⁵ = 3200 bacteria</p>
+                    </div>
+
+                    <div class="interactive-box">
+                        <h3>Try It Yourself!</h3>
+                        <div class="input-group">
+                            <label>Initial amount (a):</label>
+                            <input type="number" id="q1_a" value="100">
+                        </div>
+                        <div class="input-group">
+                            <label>Base (b):</label>
+                            <input type="number" id="q1_b" value="2" step="0.1">
+                        </div>
+                        <div class="input-group">
+                            <label>Time/exponent (x):</label>
+                            <input type="number" id="q1_x" value="5">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ1()">Calculate</button>
+                        <div class="result-box" id="q1_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()" style="visibility: hidden;">Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 2: The Natural Exponential -->
+            <div class="qa-section" data-section="2">
+                <span class="section-number">Question 2 of 12</span>
+                <div class="question">Q: What makes e<sup>x</sup> the "natural" exponential?</div>
+                <div class="answer">
+                    <p>The number <span class="math-notation">e</span> (approximately 2.71828...) is special because:</p>
+                    
+                    <div class="formula">e = lim(n→∞) (1 + 1/n)<sup>n</sup> ≈ 2.71828...</div>
+
+                    <div class="key-insight">
+                        e<sup>x</sup> is its own derivative! This means the rate of change equals the value itself - perfect for modeling continuous growth.
+                    </div>
+
+                    <p>The exponential function appears in the form:</p>
+                    <div class="formula">N = N₀ · e<sup>kt</sup></div>
+                    
+                    <p>where:</p>
+                    <ul style="margin-left: 30px; margin-top: 10px;">
+                        <li><span class="math-notation">N₀</span> = initial amount</li>
+                        <li><span class="math-notation">k</span> = growth rate constant (k > 0 for growth, k < 0 for decay)</li>
+                        <li><span class="math-notation">t</span> = time</li>
+                    </ul>
+
+                    <div class="example-box">
+                        <strong>Population Growth Example:</strong>
+                        <p>A population of 1000 grows at 5% per year continuously:</p>
+                        <div class="formula">P = 1000 · e<sup>0.05t</sup></div>
+                        <p>After 10 years: P = 1000 · e<sup>0.5</sup> ≈ 1649 people</p>
+                    </div>
+
+                    <div class="interactive-box">
+                        <h3>Calculator: N = N₀ · e<sup>kt</sup></h3>
+                        <div class="input-group">
+                            <label>Initial amount (N₀):</label>
+                            <input type="number" id="q2_n0" value="1000">
+                        </div>
+                        <div class="input-group">
+                            <label>Rate constant (k):</label>
+                            <input type="number" id="q2_k" value="0.05" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label>Time (t):</label>
+                            <input type="number" id="q2_t" value="10">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ2()">Calculate</button>
+                        <div class="result-box" id="q2_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 3: Exponential Decay -->
+            <div class="qa-section" data-section="3">
+                <span class="section-number">Question 3 of 12</span>
+                <div class="question">Q: How does exponential decay work?</div>
+                <div class="answer">
+                    <p>Exponential decay follows the same pattern as growth, but with a negative exponent:</p>
+                    <div class="formula">N = N₀ · e<sup>-λt</sup></div>
+                    
+                    <p>where <span class="math-notation">λ</span> (lambda) is the <strong>decay constant</strong>.</p>
+
+                    <div class="key-insight">
+                        In decay, the quantity decreases by the same percentage in each equal time interval. It never quite reaches zero!
+                    </div>
+
+                    <div class="example-box">
+                        <strong>Medicine in the Body:</strong>
+                        <p>If 500mg of a drug has a decay constant of 0.15 per hour:</p>
+                        <div class="formula">A = 500 · e<sup>-0.15t</sup></div>
+                        <p>After 4 hours: A = 500 · e<sup>-0.6</sup> ≈ 274 mg remaining</p>
+                    </div>
+
+                    <canvas id="decayGraph" width="600" height="300"></canvas>
+
+                    <div class="interactive-box">
+                        <h3>Decay Calculator: N = N₀ · e<sup>-λt</sup></h3>
+                        <div class="input-group">
+                            <label>Initial amount (N₀):</label>
+                            <input type="number" id="q3_n0" value="500">
+                        </div>
+                        <div class="input-group">
+                            <label>Decay constant (λ):</label>
+                            <input type="number" id="q3_lambda" value="0.15" step="0.01">
+                        </div>
+                        <div class="input-group">
+                            <label>Time (t):</label>
+                            <input type="number" id="q3_t" value="4">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ3()">Calculate & Graph</button>
+                        <div class="result-box" id="q3_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 4: Half-Life -->
+            <div class="qa-section" data-section="4">
+                <span class="section-number">Question 4 of 12</span>
+                <div class="question">Q: What is half-life and how is it related to the decay constant?</div>
+                <div class="answer">
+                    <p>The <strong>half-life</strong> (T<sub>½</sub>) is the time it takes for half of a substance to decay.</p>
+                    
+                    <div class="key-insight">
+                        The brilliant thing about half-life: it's constant! Whether you start with 1000 atoms or 10 atoms, half will decay in the same time period.
+                    </div>
+
+                    <p>The relationship between half-life and decay constant:</p>
+                    <div class="formula">T<sub>½</sub> = ln(2) / λ ≈ 0.693 / λ</div>
+                    <div class="formula">λ = ln(2) / T<sub>½</sub> ≈ 0.693 / T<sub>½</sub></div>
+
+                    <div class="example-box">
+                        <strong>Derivation:</strong>
+                        <p>When N = N₀/2 (half remaining):</p>
+                        <p>N₀/2 = N₀ · e<sup>-λt</sup></p>
+                        <p>1/2 = e<sup>-λt</sup></p>
+                        <p>ln(1/2) = -λt</p>
+                        <p>-ln(2) = -λt</p>
+                        <p>t = ln(2)/λ = T<sub>½</sub></p>
+                    </div>
+
+                    <div class="interactive-box">
+                        <h3>Half-Life Calculator</h3>
+                        <p><strong>Given decay constant, find half-life:</strong></p>
+                        <div class="input-group">
+                            <label>Decay constant (λ) in s⁻¹:</label>
+                            <input type="number" id="q4_lambda" value="0.132" step="0.001">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ4a()">Calculate T<sub>½</sub></button>
+                        <div class="result-box" id="q4a_result"></div>
+
+                        <p style="margin-top: 20px;"><strong>Given half-life, find decay constant:</strong></p>
+                        <div class="input-group">
+                            <label>Half-life (T<sub>½</sub>) in years:</label>
+                            <input type="number" id="q4_t_half" value="5.27">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ4b()">Calculate λ</button>
+                        <div class="result-box" id="q4b_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 5: Radioactive Decay -->
+            <div class="qa-section" data-section="5">
+                <span class="section-number">Question 5 of 12</span>
+                <div class="question">Q: How does radioactive decay work mathematically?</div>
+                <div class="answer">
+                    <p>Radioactive decay perfectly follows the exponential decay law:</p>
+                    <div class="formula">N = N₀ · e<sup>-λt</sup></div>
+                    
+                    <p>Where:</p>
+                    <ul style="margin-left: 30px; margin-top: 10px;">
+                        <li><span class="math-notation">N</span> = number of radioactive nuclei at time t</li>
+                        <li><span class="math-notation">N₀</span> = initial number of nuclei</li>
+                        <li><span class="math-notation">λ</span> = decay constant (probability of decay per unit time)</li>
+                        <li><span class="math-notation">t</span> = time</li>
+                    </ul>
+
+                    <div class="key-insight">
+                        Activity (A) also decays exponentially: A = A₀ · e<sup>-λt</sup> where A is the decay rate in Becquerels (Bq).
+                    </div>
+
+                    <div class="example-box">
+                        <strong>Real Example: Sodium-24</strong>
+                        <p>Half-life: 2.6 years, so λ = 0.693/2.6 ≈ 0.267 year⁻¹</p>
+                        <p>Starting with 1 mole (6.02 × 10²³ atoms):</p>
+                        <div class="formula">N = 6.02×10²³ · e<sup>-0.267t</sup></div>
+                        <p>After 5 years: N ≈ 1.57 × 10²³ atoms remain</p>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Time (years)</th>
+                                <th>Fraction Remaining</th>
+                                <th>Atoms Remaining</th>
+                            </tr>
+                        </thead>
+                        <tbody id="decayTable"></tbody>
+                    </table>
+
+                    <div class="interactive-box">
+                        <h3>Radioactive Decay Simulator</h3>
+                        <div class="input-group">
+                            <label>Initial number of atoms (N₀):</label>
+                            <input type="number" id="q5_n0" value="6.02e23" step="1e20">
+                        </div>
+                        <div class="input-group">
+                            <label>Half-life (years):</label>
+                            <input type="number" id="q5_half" value="2.6">
+                        </div>
+                        <div class="input-group">
+                            <label>Time elapsed (years):</label>
+                            <input type="number" id="q5_t" value="5">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ5()">Calculate & Generate Table</button>
+                        <div class="result-box" id="q5_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 6: Activity and Decay Rate -->
+            <div class="qa-section" data-section="6">
+                <span class="section-number">Question 6 of 12</span>
+                <div class="question">Q: What is activity and how do we calculate it?</div>
+                <div class="answer">
+                    <p><strong>Activity (A)</strong> is the rate of decay - how many nuclei decay per second.</p>
+                    
+                    <div class="formula">A = λN</div>
+                    
+                    <p>Since N decays exponentially, so does A:</p>
+                    <div class="formula">A = A₀ · e<sup>-λt</sup></div>
+                    
+                    <p>where A₀ = λN₀</p>
+
+                    <div class="key-insight">
+                        Activity is measured in Becquerels (Bq), where 1 Bq = 1 decay per second.
+                    </div>
+
+                    <div class="example-box">
+                        <strong>Calculate Initial Activity:</strong>
+                        <p>One mole of Sodium-24: N₀ = 6.02 × 10²³ atoms</p>
+                        <p>λ = 0.267 year⁻¹ = 8.46 × 10⁻⁹ s⁻¹</p>
+                        <p>A₀ = λN₀ = (8.46 × 10⁻⁹) × (6.02 × 10²³)</p>
+                        <p>A₀ = 5.09 × 10¹⁵ Bq</p>
+                    </div>
+
+                    <div class="interactive-box">
+                        <h3>Activity Calculator</h3>
+                        <div class="input-group">
+                            <label>Number of atoms (N):</label>
+                            <input type="number" id="q6_n" value="6.02e23" step="1e20">
+                        </div>
+                        <div class="input-group">
+                            <label>Decay constant (λ) in s⁻¹:</label>
+                            <input type="number" id="q6_lambda" value="8.46e-9" step="1e-10">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ6()">Calculate Activity</button>
+                        <div class="result-box" id="q6_result"></div>
+
+                        <p style="margin-top: 20px;"><strong>Activity after time t:</strong></p>
+                        <div class="input-group">
+                            <label>Initial activity A₀ (Bq):</label>
+                            <input type="number" id="q6_a0" value="200">
+                        </div>
+                        <div class="input-group">
+                            <label>Decay constant (λ) in year⁻¹:</label>
+                            <input type="number" id="q6_lambda_t" value="0.132">
+                        </div>
+                        <div class="input-group">
+                            <label>Time (years):</label>
+                            <input type="number" id="q6_t" value="3">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ6b()">Calculate A(t)</button>
+                        <div class="result-box" id="q6b_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 7: Natural Logarithms -->
+            <div class="qa-section" data-section="7">
+                <span class="section-number">Question 7 of 12</span>
+                <div class="question">Q: How do logarithms help us solve exponential equations?</div>
+                <div class="answer">
+                    <p>The <strong>natural logarithm (ln)</strong> is the inverse of the exponential function e<sup>x</sup>:</p>
+                    
+                    <div class="formula">If y = e<sup>x</sup>, then x = ln(y)</div>
+
+                    <div class="key-insight">
+                        Taking ln of both sides "brings down" the exponent, converting multiplicative relationships into additive ones!
+                    </div>
+
+                    <p>Key properties:</p>
+                    <ul style="margin-left: 30px; margin-top: 10px;">
+                        <li>ln(e<sup>x</sup>) = x</li>
+                        <li>e<sup>ln(x)</sup> = x</li>
+                        <li>ln(ab) = ln(a) + ln(b)</li>
+                        <li>ln(a/b) = ln(a) - ln(b)</li>
+                        <li>ln(a<sup>n</sup>) = n·ln(a)</li>
+                    </ul>
+
+                    <div class="example-box">
+                        <strong>Solving for time:</strong>
+                        <p>Find when N drops to 25% of N₀:</p>
+                        <p>0.25N₀ = N₀ · e<sup>-λt</sup></p>
+                        <p>0.25 = e<sup>-λt</sup></p>
+                        <p>ln(0.25) = -λt</p>
+                        <p>t = -ln(0.25)/λ = ln(4)/λ</p>
+                        <p>Since ln(4) ≈ 1.386:</p>
+                        <p>t = 1.386/λ = 2 × T<sub>½</sub> ✓</p>
+                    </div>
+
+                    <div class="interactive-box">
+                        <h3>Logarithm Practice</h3>
+                        <div class="input-group">
+                            <label>Calculate ln(x) for x =</label>
+                            <input type="number" id="q7_x" value="2" step="0.1">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ7()">Calculate ln(x)</button>
+                        <div class="result-box" id="q7_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 8: Logarithmic Form -->
+            <div class="qa-section" data-section="8">
+                <span class="section-number">Question 8 of 12</span>
+                <div class="question">Q: How do we convert the exponential equation to logarithmic form?</div>
+                <div class="answer">
+                    <p>Starting with the exponential decay equation:</p>
+                    <div class="formula">N = N₀ · e<sup>-λt</sup></div>
+                    
+                    <p>Take the natural logarithm of both sides:</p>
+                    <div class="formula">ln(N) = ln(N₀ · e<sup>-λt</sup>)</div>
+                    <div class="formula">ln(N) = ln(N₀) + ln(e<sup>-λt</sup>)</div>
+                    <div class="formula">ln(N) = ln(N₀) - λt</div>
+
+                    <div class="key-insight">
+                        This is the equation of a straight line! Compare to y = mx + c:<br>
+                        y = ln(N), m = -λ, x = t, c = ln(N₀)
+                    </div>
+
+                    <p>Why is this useful?</p>
+                    <ul style="margin-left: 30px; margin-top: 10px;">
+                        <li>Plotting ln(N) vs. t gives a straight line</li>
+                        <li>The slope = -λ (decay constant)</li>
+                        <li>The y-intercept = ln(N₀)</li>
+                        <li>Easier to analyze experimental data</li>
+                    </ul>
+
+                    <div class="example-box">
+                        <strong>Example: Finding λ from a graph</strong>
+                        <p>If the graph of ln(Count Rate) vs. time has slope = -0.25 hour⁻¹:</p>
+                        <p>Then λ = 0.25 hour⁻¹</p>
+                        <p>And T<sub>½</sub> = 0.693/0.25 = 2.77 hours</p>
+                    </div>
+
+                    <canvas id="logGraph" width="600" height="300"></canvas>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 9: Dating Rocks -->
+            <div class="qa-section" data-section="9">
+                <span class="section-number">Question 9 of 12</span>
+                <div class="question">Q: How can we use radioactive decay to date rocks?</div>
+                <div class="answer">
+                    <p>The principle: radioactive isotopes decay into stable products at known rates.</p>
+                    
+                    <div class="key-insight">
+                        By comparing the ratio of parent isotope to daughter product, we can calculate how long decay has been occurring!
+                    </div>
+
+                    <div class="example-box">
+                        <strong>Potassium-Argon Dating Example:</strong>
+                        <p>⁴⁰K (radioactive) → ⁴⁰Ar (stable)</p>
+                        <p>Half-life of K-40: 1.25 × 10⁹ years</p>
+                        
+                        <p><strong>Measurements from rock sample:</strong></p>
+                        <ul style="margin-left: 30px;">
+                            <li>Decay rate of K: 0.16 Bq</li>
+                            <li>Mass of K: 0.6 × 10⁻⁶ g</li>
+                            <li>Mass of Ar: 4.2 × 10⁻⁶ g</li>
+                        </ul>
+
+                        <p><strong>Step 1:</strong> Find decay constant λ</p>
+                        <p>λ = ln(2)/T<sub>½</sub> = 0.693/(1.25×10⁹ years)</p>
+                        <p>λ = 5.54 × 10⁻¹⁰ year⁻¹ = 1.76 × 10⁻¹⁷ s⁻¹</p>
+
+                        <p><strong>Step 2:</strong> Find N (current K atoms)</p>
+                        <p>Number of moles = 0.6×10⁻⁶/40 = 1.5×10⁻⁸ moles</p>
+                        <p>N = 1.5×10⁻⁸ × 6.02×10²³ = 9.03×10¹⁵ atoms</p>
+
+                        <p><strong>Step 3:</strong> Verify λ from activity</p>
+                        <p>A = λN → λ = A/N = 0.16/(9.03×10¹⁵)</p>
+                        <p>λ = 1.77 × 10⁻¹⁷ s⁻¹ ✓</p>
+
+                        <p><strong>Step 4:</strong> Find N₀ (original K atoms)</p>
+                        <p>Ar atoms formed = 4.2×10⁻⁶/40 × 6.02×10²³ = 6.32×10¹⁶</p>
+                        <p>N₀ = N + Ar atoms = 9.03×10¹⁵ + 6.32×10¹⁶</p>
+                        <p>N₀ = 7.22 × 10¹⁶ atoms</p>
+
+                        <p><strong>Step 5:</strong> Calculate age</p>
+                        <p>N = N₀ · e<sup>-λt</sup></p>
+                        <p>N/N₀ = e<sup>-λt</sup></p>
+                        <p>ln(N/N₀) = -λt</p>
+                        <p>t = -ln(N/N₀)/λ</p>
+                        <p>t = -ln(9.03×10¹⁵/7.22×10¹⁶)/(5.54×10⁻¹⁰)</p>
+                        <p>t ≈ 3.75 × 10⁹ years (3.75 billion years!)</p>
+                    </div>
+
+                    <div class="interactive-box">
+                        <h3>Rock Dating Calculator</h3>
+                        <div class="input-group">
+                            <label>Current parent atoms (N):</label>
+                            <input type="number" id="q9_n" value="9.03e15" step="1e14">
+                        </div>
+                        <div class="input-group">
+                            <label>Original parent atoms (N₀):</label>
+                            <input type="number" id="q9_n0" value="7.22e16" step="1e15">
+                        </div>
+                        <div class="input-group">
+                            <label>Decay constant (λ) in year⁻¹:</label>
+                            <input type="number" id="q9_lambda" value="5.54e-10" step="1e-11">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ9()">Calculate Age</button>
+                        <div class="result-box" id="q9_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 10: Fraction Remaining -->
+            <div class="qa-section" data-section="10">
+                <span class="section-number">Question 10 of 12</span>
+                <div class="question">Q: How do we calculate the fraction remaining after n half-lives?</div>
+                <div class="answer">
+                    <p>There's a simple pattern when time is a multiple of the half-life:</p>
+                    
+                    <div class="formula">Fraction remaining = (1/2)<sup>n</sup></div>
+                    
+                    <p>where n = t/T<sub>½</sub> (number of half-lives)</p>
+
+                    <div class="key-insight">
+                        This works because each half-life reduces the amount by exactly 50%, regardless of how much you started with!
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Half-lives (n)</th>
+                                <th>Fraction</th>
+                                <th>Percentage</th>
+                                <th>Decimal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>1</td><td>100%</td><td>1.000</td></tr>
+                            <tr><td>1</td><td>1/2</td><td>50%</td><td>0.500</td></tr>
+                            <tr><td>2</td><td>1/4</td><td>25%</td><td>0.250</td></tr>
+                            <tr><td>3</td><td>1/8</td><td>12.5%</td><td>0.125</td></tr>
+                            <tr><td>4</td><td>1/16</td><td>6.25%</td><td>0.0625</td></tr>
+                            <tr><td>5</td><td>1/32</td><td>3.125%</td><td>0.03125</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="example-box">
+                        <strong>Iodine-124 Example:</strong>
+                        <p>Half-life: 4.2 days</p>
+                        <p>After 10 days, how many half-lives?</p>
+                        <p>n = 10/4.2 ≈ 2.38 half-lives</p>
+                        <p>Fraction = (1/2)<sup>2.38</sup> = 0.192 ≈ 19.2% remains</p>
+                        <p>Or using: N/N₀ = e<sup>-λt</sup> = e<sup>-0.165×10</sup> = 0.192 ✓</p>
+                    </div>
+
+                    <div class="interactive-box">
+                        <h3>Fraction Remaining Calculator</h3>
+                        <div class="input-group">
+                            <label>Half-life (T<sub>½</sub>):</label>
+                            <input type="number" id="q10_half" value="4.2">
+                        </div>
+                        <div class="input-group">
+                            <label>Time elapsed (t):</label>
+                            <input type="number" id="q10_t" value="10">
+                        </div>
+                        <div class="input-group">
+                            <label>Initial amount (optional):</label>
+                            <input type="number" id="q10_n0" value="100">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ10()">Calculate Remaining</button>
+                        <div class="result-box" id="q10_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 11: Experimental Data -->
+            <div class="qa-section" data-section="11">
+                <span class="section-number">Question 11 of 12</span>
+                <div class="question">Q: How do we find half-life from experimental count rate data?</div>
+                <div class="answer">
+                    <p>Two methods exist: graphical using the exponential curve, or logarithmic using a straight line.</p>
+                    
+                    <div class="example-box">
+                        <strong>Sample Data: Zinc-63</strong>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time (hours)</th>
+                                    <th>Count Rate (min⁻¹)</th>
+                                    <th>Corrected*</th>
+                                    <th>ln(Corrected)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>0</td><td>259</td><td>229</td><td>5.43</td></tr>
+                                <tr><td>0.5</td><td>158</td><td>128</td><td>4.85</td></tr>
+                                <tr><td>1.0</td><td>101</td><td>71</td><td>4.26</td></tr>
+                                <tr><td>1.5</td><td>76</td><td>46</td><td>3.83</td></tr>
+                                <tr><td>2.0</td><td>56</td><td>26</td><td>3.26</td></tr>
+                                <tr><td>2.5</td><td>49</td><td>19</td><td>2.94</td></tr>
+                                <tr><td>3.0</td><td>37</td><td>7</td><td>1.95</td></tr>
+                            </tbody>
+                        </table>
+                        <p>*Corrected for background of 30 min⁻¹</p>
+                    </div>
+
+                    <div class="key-insight">
+                        Method 1: Plot Count Rate vs. Time, find time for count to halve repeatedly.<br>
+                        Method 2: Plot ln(Count Rate) vs. Time, find slope = -λ, then T<sub>½</sub> = 0.693/|slope|
+                    </div>
+
+                    <p><strong>Why is the logarithmic method better?</strong></p>
+                    <ul style="margin-left: 30px; margin-top: 10px;">
+                        <li>Produces a straight line (easier to analyze)</li>
+                        <li>All data points contribute to finding λ</li>
+                        <li>Scatter is more obvious</li>
+                        <li>Statistical errors are clearer</li>
+                        <li>More accurate with noisy data</li>
+                    </ul>
+
+                    <canvas id="experimentalGraph" width="600" height="300"></canvas>
+
+                    <div class="interactive-box">
+                        <h3>Your Turn: Enter Your Own Data</h3>
+                        <p>Enter comma-separated times and count rates:</p>
+                        <div class="input-group">
+                            <label>Times (hours):</label>
+                            <input type="text" id="q11_times" value="0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0">
+                        </div>
+                        <div class="input-group">
+                            <label>Count rates (min⁻¹):</label>
+                            <input type="text" id="q11_counts" value="259, 158, 101, 76, 56, 49, 37">
+                        </div>
+                        <div class="input-group">
+                            <label>Background count rate (min⁻¹):</label>
+                            <input type="number" id="q11_background" value="30">
+                        </div>
+                        <button class="calculate-btn" onclick="calculateQ11()">Analyze Data</button>
+                        <div class="result-box" id="q11_result"></div>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="nextSection()">Next Question →</button>
+                </div>
+            </div>
+
+            <!-- Section 12: Summary -->
+            <div class="qa-section" data-section="12">
+                <span class="section-number">Question 12 of 12</span>
+                <div class="question">Q: Let's review - what are the key exponential equations?</div>
+                <div class="answer">
+                    <h3>Core Exponential Functions</h3>
+                    
+                    <div class="formula">General: y = ab<sup>x</sup></div>
+                    <div class="formula">Natural: y = ae<sup>kx</sup></div>
+                    
+                    <h3 style="margin-top: 30px;">Decay Equations</h3>
+                    
+                    <div class="formula">N = N₀e<sup>-λt</sup></div>
+                    <div class="formula">A = A₀e<sup>-λt</sup></div>
+                    
+                    <h3 style="margin-top: 30px;">Logarithmic Forms</h3>
+                    
+                    <div class="formula">ln(N) = ln(N₀) - λt</div>
+                    <div class="formula">ln(A) = ln(A₀) - λt</div>
+                    
+                    <h3 style="margin-top: 30px;">Half-Life Relationships</h3>
+                    
+                    <div class="formula">T<sub>½</sub> = ln(2)/λ = 0.693/λ</div>
+                    <div class="formula">Fraction remaining = (1/2)<sup>n</sup> where n = t/T<sub>½</sub></div>
+                    
+                    <h3 style="margin-top: 30px;">Activity</h3>
+                    
+                    <div class="formula">A = λN (activity = decay constant × number of atoms)</div>
+
+                    <div class="key-insight">
+                        All these equations describe the same fundamental process: exponential change where the rate of change is proportional to the current amount!
+                    </div>
+
+                    <div class="example-box">
+                        <strong>Quick Reference Guide:</strong>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>To Find...</th>
+                                    <th>Given...</th>
+                                    <th>Use...</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>λ</td>
+                                    <td>T<sub>½</sub></td>
+                                    <td>λ = 0.693/T<sub>½</sub></td>
+                                </tr>
+                                <tr>
+                                    <td>T<sub>½</sub></td>
+                                    <td>λ</td>
+                                    <td>T<sub>½</sub> = 0.693/λ</td>
+                                </tr>
+                                <tr>
+                                    <td>N(t)</td>
+                                    <td>N₀, λ, t</td>
+                                    <td>N = N₀e<sup>-λt</sup></td>
+                                </tr>
+                                <tr>
+                                    <td>t</td>
+                                    <td>N, N₀, λ</td>
+                                    <td>t = -ln(N/N₀)/λ</td>
+                                </tr>
+                                <tr>
+                                    <td>Activity</td>
+                                    <td>N, λ</td>
+                                    <td>A = λN</td>
+                                </tr>
+                                <tr>
+                                    <td>λ from graph</td>
+                                    <td>ln(N) vs t plot</td>
+                                    <td>λ = |slope|</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 15px; margin-top: 30px; text-align: center;">
+                        <h2>Congratulations!</h2>
+                        <p style="font-size: 1.2em; margin-top: 15px;">
+                            You've completed the exponential mathematics walkthrough!<br>
+                            You now understand how exponentials model growth, decay, and the mathematics of radioactivity.
+                        </p>
+                    </div>
+                </div>
+                <div class="navigation">
+                    <button class="prev-btn" onclick="prevSection()">← Previous</button>
+                    <button class="next-btn" onclick="location.reload()" style="background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);">↺ Restart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSection = 1;
+        const totalSections = 12;
+
+        function updateProgress() {
+            const progress = (currentSection / totalSections) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showSection(n) {
+            document.querySelectorAll('.qa-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${n}"]`).classList.add('active');
+            currentSection = n;
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections) {
+                showSection(currentSection + 1);
+            }
+        }
+
+        function prevSection() {
+            if (currentSection > 1) {
+                showSection(currentSection - 1);
+            }
+        }
+
+        // Question 1 Calculator
+        function calculateQ1() {
+            const a = parseFloat(document.getElementById('q1_a').value);
+            const b = parseFloat(document.getElementById('q1_b').value);
+            const x = parseFloat(document.getElementById('q1_x').value);
+            const result = a * Math.pow(b, x);
+            
+            const resultBox = document.getElementById('q1_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p><strong>y = ${a} × ${b}<sup>${x}</sup> = ${result.toExponential(3)}</strong></p>
+                <p>In standard notation: ${result.toLocaleString(undefined, {maximumFractionDigits: 2})}</p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        // Question 2 Calculator
+        function calculateQ2() {
+            const n0 = parseFloat(document.getElementById('q2_n0').value);
+            const k = parseFloat(document.getElementById('q2_k').value);
+            const t = parseFloat(document.getElementById('q2_t').value);
+            const result = n0 * Math.exp(k * t);
+            
+            const resultBox = document.getElementById('q2_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p><strong>N = ${n0} × e<sup>${(k*t).toFixed(3)}</sup> = ${result.toFixed(2)}</strong></p>
+                <p>The population ${k > 0 ? 'grew' : 'decayed'} from ${n0} to ${result.toFixed(2)}</p>
+                <p>Growth factor: ${(result/n0).toFixed(3)}×</p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        // Question 3 Calculator with Graph
+        function calculateQ3() {
+            const n0 = parseFloat(document.getElementById('q3_n0').value);
+            const lambda = parseFloat(document.getElementById('q3_lambda').value);
+            const t = parseFloat(document.getElementById('q3_t').value);
+            const result = n0 * Math.exp(-lambda * t);
+            
+            const resultBox = document.getElementById('q3_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p><strong>N = ${n0} × e<sup>-${(lambda*t).toFixed(3)}</sup> = ${result.toFixed(2)}</strong></p>
+                <p>Percentage remaining: ${((result/n0)*100).toFixed(1)}%</p>
+                <p>Amount decayed: ${(n0-result).toFixed(2)}</p>
+            `;
+            resultBox.classList.add('show');
+            
+            // Draw graph
+            drawDecayGraph(n0, lambda);
+        }
+
+        function drawDecayGraph(n0, lambda) {
+            const canvas = document.getElementById('decayGraph');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, height - 30);
+            ctx.lineTo(width - 20, height - 30);
+            ctx.moveTo(50, height - 30);
+            ctx.lineTo(50, 20);
+            ctx.stroke();
+            
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('Time (t)', width/2, height - 5);
+            ctx.save();
+            ctx.translate(15, height/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText('Amount (N)', 0, 0);
+            ctx.restore();
+            
+            // Draw curve
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            const maxT = 5 / lambda;
+            for (let i = 0; i <= 100; i++) {
+                const t = (i / 100) * maxT;
+                const n = n0 * Math.exp(-lambda * t);
+                const x = 50 + (i / 100) * (width - 70);
+                const y = height - 30 - (n / n0) * (height - 50);
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            
+            // Mark half-life
+            const halfLife = Math.log(2) / lambda;
+            const xHalf = 50 + (halfLife / maxT) * (width - 70);
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(xHalf, height - 30);
+            ctx.lineTo(xHalf, height - 30 - 0.5 * (height - 50));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            ctx.fillStyle = '#ff6b6b';
+            ctx.font = '12px Arial';
+            ctx.fillText('T½', xHalf - 10, height - 10);
+        }
+
+        // Question 4 Calculators
+        function calculateQ4a() {
+            const lambda = parseFloat(document.getElementById('q4_lambda').value);
+            const halfLife = Math.log(2) / lambda;
+            
+            const resultBox = document.getElementById('q4a_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p><strong>T<sub>½</sub> = ln(2) / λ = 0.693 / ${lambda}</strong></p>
+                <p><strong>T<sub>½</sub> = ${halfLife.toFixed(3)} years</strong></p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        function calculateQ4b() {
+            const halfLife = parseFloat(document.getElementById('q4_t_half').value);
+            const lambda = Math.log(2) / halfLife;
+            
+            const resultBox = document.getElementById('q4b_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p><strong>λ = ln(2) / T<sub>½</sub> = 0.693 / ${halfLife}</strong></p>
+                <p><strong>λ = ${lambda.toFixed(4)} year⁻¹</strong></p>
+                <p>λ = ${(lambda/(365.25*24*3600)).toExponential(3)} s⁻¹</p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        // Question 5 Calculator
+        function calculateQ5() {
+            const n0 = parseFloat(document.getElementById('q5_n0').value);
+            const halfLife = parseFloat(document.getElementById('q5_half').value);
+            const t = parseFloat(document.getElementById('q5_t').value);
+            const lambda = Math.log(2) / halfLife;
+            const n = n0 * Math.exp(-lambda * t);
+            
+            const resultBox = document.getElementById('q5_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p>λ = ${lambda.toFixed(4)} year⁻¹</p>
+                <p><strong>N = ${n.toExponential(3)} atoms</strong></p>
+                <p>Fraction remaining: ${(n/n0).toFixed(4)}</p>
+                <p>Number of half-lives: ${(t/halfLife).toFixed(2)}</p>
+            `;
+            resultBox.classList.add('show');
+            
+            // Generate table
+            const table = document.getElementById('decayTable');
+            table.innerHTML = '';
+            for (let year = 0; year <= 10; year += 2) {
+                const N = n0 * Math.exp(-lambda * year);
+                const fraction = N / n0;
+                const row = `
+                    <tr>
+                        <td>${year}</td>
+                        <td>${fraction.toFixed(4)}</td>
+                        <td>${N.toExponential(2)}</td>
+                    </tr>
+                `;
+                table.innerHTML += row;
+            }
+        }
+
+        // Question 6 Calculators
+        function calculateQ6() {
+            const n = parseFloat(document.getElementById('q6_n').value);
+            const lambda = parseFloat(document.getElementById('q6_lambda').value);
+            const activity = lambda * n;
+            
+            const resultBox = document.getElementById('q6_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p><strong>A = λN = ${lambda.toExponential(2)} × ${n.toExponential(2)}</strong></p>
+                <p><strong>A = ${activity.toExponential(3)} Bq</strong></p>
+                <p>That's ${(activity/1e12).toFixed(2)} trillion decays per second!</p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        function calculateQ6b() {
+            const a0 = parseFloat(document.getElementById('q6_a0').value);
+            const lambda = parseFloat(document.getElementById('q6_lambda_t').value);
+            const t = parseFloat(document.getElementById('q6_t').value);
+            const a = a0 * Math.exp(-lambda * t);
+            
+            const resultBox = document.getElementById('q6b_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p><strong>A(t) = ${a0} × e<sup>-${(lambda*t).toFixed(3)}</sup></strong></p>
+                <p><strong>A(t) = ${a.toFixed(2)} Bq</strong></p>
+                <p>Activity dropped to ${((a/a0)*100).toFixed(1)}% of original</p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        // Question 7 Calculator
+        function calculateQ7() {
+            const x = parseFloat(document.getElementById('q7_x').value);
+            const lnx = Math.log(x);
+            
+            const resultBox = document.getElementById('q7_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p><strong>ln(${x}) = ${lnx.toFixed(4)}</strong></p>
+                <p>This means: e<sup>${lnx.toFixed(4)}</sup> = ${x}</p>
+                ${x === 2 ? '<p>ln(2) ≈ 0.693 is very important in half-life calculations!</p>' : ''}
+            `;
+            resultBox.classList.add('show');
+        }
+
+        // Question 9 Calculator
+        function calculateQ9() {
+            const n = parseFloat(document.getElementById('q9_n').value);
+            const n0 = parseFloat(document.getElementById('q9_n0').value);
+            const lambda = parseFloat(document.getElementById('q9_lambda').value);
+            const t = -Math.log(n/n0) / lambda;
+            
+            const resultBox = document.getElementById('q9_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p>N/N₀ = ${(n/n0).toExponential(3)}</p>
+                <p>ln(N/N₀) = ${Math.log(n/n0).toFixed(4)}</p>
+                <p><strong>Age = ${t.toExponential(3)} years</strong></p>
+                <p>That's approximately ${(t/1e9).toFixed(2)} billion years old!</p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        // Question 10 Calculator
+        function calculateQ10() {
+            const halfLife = parseFloat(document.getElementById('q10_half').value);
+            const t = parseFloat(document.getElementById('q10_t').value);
+            const n0 = parseFloat(document.getElementById('q10_n0').value);
+            
+            const n_halfLives = t / halfLife;
+            const fraction = Math.pow(0.5, n_halfLives);
+            const remaining = n0 * fraction;
+            
+            const resultBox = document.getElementById('q10_result');
+            resultBox.innerHTML = `
+                <h4>Result:</h4>
+                <p>Number of half-lives: n = ${t} / ${halfLife} = ${n_halfLives.toFixed(3)}</p>
+                <p>Fraction = (1/2)<sup>${n_halfLives.toFixed(3)}</sup> = ${fraction.toFixed(4)}</p>
+                <p><strong>Percentage remaining: ${(fraction*100).toFixed(2)}%</strong></p>
+                <p>Amount remaining: ${remaining.toFixed(2)}</p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        // Question 11 Calculator
+        function calculateQ11() {
+            const timesStr = document.getElementById('q11_times').value;
+            const countsStr = document.getElementById('q11_counts').value;
+            const background = parseFloat(document.getElementById('q11_background').value);
+            
+            const times = timesStr.split(',').map(x => parseFloat(x.trim()));
+            const counts = countsStr.split(',').map(x => parseFloat(x.trim()));
+            
+            if (times.length !== counts.length) {
+                alert('Number of times must equal number of count rates!');
+                return;
+            }
+            
+            // Calculate corrected counts and ln
+            const corrected = counts.map(c => c - background);
+            const lnCounts = corrected.map(c => c > 0 ? Math.log(c) : null);
+            
+            // Linear regression on ln(count) vs time
+            let sumT = 0, sumLn = 0, sumTLn = 0, sumT2 = 0, count = 0;
+            for (let i = 0; i < times.length; i++) {
+                if (lnCounts[i] !== null) {
+                    sumT += times[i];
+                    sumLn += lnCounts[i];
+                    sumTLn += times[i] * lnCounts[i];
+                    sumT2 += times[i] * times[i];
+                    count++;
+                }
+            }
+            
+            const slope = (count * sumTLn - sumT * sumLn) / (count * sumT2 - sumT * sumT);
+            const intercept = (sumLn - slope * sumT) / count;
+            const lambda = -slope;
+            const halfLife = Math.log(2) / lambda;
+            
+            const resultBox = document.getElementById('q11_result');
+            resultBox.innerHTML = `
+                <h4>Analysis Results:</h4>
+                <p>Slope of ln(count) vs time: ${slope.toFixed(4)} hour⁻¹</p>
+                <p><strong>Decay constant λ = ${lambda.toFixed(4)} hour⁻¹</strong></p>
+                <p><strong>Half-life T<sub>½</sub> = ${halfLife.toFixed(3)} hours</strong></p>
+                <p>Y-intercept: ${intercept.toFixed(3)} (= ln(C₀))</p>
+                <p>Initial count rate C₀ = ${Math.exp(intercept).toFixed(1)} min⁻¹</p>
+            `;
+            resultBox.classList.add('show');
+        }
+
+        // Draw logarithmic graph on section 8
+        function drawLogGraph() {
+            const canvas = document.getElementById('logGraph');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, height - 30);
+            ctx.lineTo(width - 20, height - 30);
+            ctx.moveTo(50, height - 30);
+            ctx.lineTo(50, 20);
+            ctx.stroke();
+            
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('Time (t)', width/2, height - 5);
+            ctx.save();
+            ctx.translate(15, height/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText('ln(N)', 0, 0);
+            ctx.restore();
+            
+            // Draw straight line for ln(N)
+            ctx.strokeStyle = '#2196f3';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            const lnN0 = 5;
+            const lambda = 0.3;
+            
+            ctx.moveTo(50, height - 30 - (lnN0 / 6) * (height - 50));
+            ctx.lineTo(width - 20, height - 30 - ((lnN0 - lambda * 15) / 6) * (height - 50));
+            ctx.stroke();
+            
+            // Add slope annotation
+            ctx.fillStyle = '#2196f3';
+            ctx.font = '12px Arial';
+            ctx.fillText('slope = -λ', width - 120, height/2);
+        }
+
+        // Draw experimental graph on section 11
+        function drawExperimentalGraph() {
+            const canvas = document.getElementById('experimentalGraph');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.clearRect(0, 0, width, height);
+            
+            // Sample data
+            const times = [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
+            const counts = [229, 128, 71, 46, 26, 19, 7];
+            
+            // Draw axes
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(50, height - 30);
+            ctx.lineTo(width - 20, height - 30);
+            ctx.moveTo(50, height - 30);
+            ctx.lineTo(50, 20);
+            ctx.stroke();
+            
+            // Labels
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('Time (hours)', width/2, height - 5);
+            ctx.save();
+            ctx.translate(15, height/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText('ln(Count Rate)', 0, 0);
+            ctx.restore();
+            
+            // Plot points
+            ctx.fillStyle = '#667eea';
+            for (let i = 0; i < times.length; i++) {
+                const x = 50 + (times[i] / 3) * (width - 70);
+                const y = height - 30 - (Math.log(counts[i]) / 6) * (height - 50);
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+            
+            // Draw best fit line
+            ctx.strokeStyle = '#ff6b6b';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(50, height - 30 - (Math.log(counts[0]) / 6) * (height - 50));
+            ctx.lineTo(width - 20, height - 30 - (Math.log(counts[counts.length-1]) / 6) * (height - 50));
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Initialize
+        window.onload = function() {
+            updateProgress();
+            drawDecayGraph(500, 0.15);
+            
+            // Set up observers for graphs
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        if (entry.target.id === 'logGraph') {
+                            drawLogGraph();
+                        } else if (entry.target.id === 'experimentalGraph') {
+                            drawExperimentalGraph();
+                        }
+                    }
+                });
+            });
+            
+            const logCanvas = document.getElementById('logGraph');
+            const expCanvas = document.getElementById('experimentalGraph');
+            if (logCanvas) observer.observe(logCanvas);
+            if (expCanvas) observer.observe(expCanvas);
+        };
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') nextSection();
+            if (e.key === 'ArrowLeft') prevSection();
+        });
+    </script>
+</body>
+</html>
